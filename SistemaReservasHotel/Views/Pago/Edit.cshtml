@@ -1,0 +1,291 @@
+@model SistemaReservasHotel.Models.Pago
+
+@{
+    ViewData["Title"] = "Editar pago";
+
+    var cultura = new System.Globalization.CultureInfo("es-AR");
+}
+
+<h1>Editar pago</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ReservaId" id="ReservaIdOriginal" />
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            @if (Model.Pagado)
+            {
+                <div class="alert alert-info">
+                    Este pago está marcado como <strong>Pagado</strong>.
+                    No se permite reducir el importe registrado ni volver a marcarlo como pendiente.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    Este pago está <strong>Pendiente</strong>.
+                    Puede aumentar o modificar el importe, siempre que no supere el saldo disponible.
+                </div>
+            }
+
+            <div class="form-group mb-3">
+                <label asp-for="ReservaId" class="control-label"></label>
+
+                <select asp-for="ReservaId"
+                        class="form-control"
+                        asp-items="ViewBag.ReservaId"
+                        id="ReservaId"
+                        disabled>
+                </select>
+
+                <small class="text-muted">
+                    La reserva asociada no se puede cambiar al editar un pago.
+                </small>
+
+                <span asp-validation-for="ReservaId" class="text-danger"></span>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <strong>Resumen de la reserva</strong>
+                </div>
+
+                <div class="card-body">
+                    <p>
+                        Total de la reserva:
+                        <strong id="totalReserva">$0,00</strong>
+                    </p>
+
+                    <p>
+                        Otros pagos realizados:
+                        <strong id="totalPagado">$0,00</strong>
+                    </p>
+
+                    <p>
+                        Otros pagos pendientes:
+                        <strong id="totalPendiente">$0,00</strong>
+                    </p>
+
+                    <hr />
+
+                    <p class="mb-0">
+                        Saldo disponible para este pago:
+                        <strong id="saldoPendiente" class="text-success">$0,00</strong>
+                    </p>
+
+                    <div id="mensajeSaldo" class="text-muted mt-2">
+                        Consultando saldo de la reserva...
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Monto" class="control-label"></label>
+
+                <input asp-for="Monto"
+                       class="form-control"
+                       type="number"
+                       min="@(Model.Pagado ? Model.Monto.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0.01")"
+                       step="0.01"
+                       id="Monto" />
+
+                <small class="text-muted">
+                    @if (Model.Pagado)
+                    {
+                        <text>El importe no puede ser inferior al importe ya registrado.</text>
+                    }
+                    else
+                    {
+                        <text>Puede modificar el importe hasta el saldo disponible.</text>
+                    }
+                </small>
+
+                <span asp-validation-for="Monto" class="text-danger"></span>
+                <span id="mensajeMonto" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="FechaPago" class="control-label"></label>
+
+                <input asp-for="FechaPago"
+                       class="form-control"
+                       type="date" />
+
+                <small class="text-muted">
+                    La fecha del pago debe ser igual o anterior a la fecha de ingreso de la reserva.
+                </small>
+
+                <span asp-validation-for="FechaPago" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="MetodoPago" class="control-label"></label>
+
+                <select asp-for="MetodoPago" class="form-control">
+                    <option value="">Seleccione un método</option>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Tarjeta de crédito">Tarjeta de crédito</option>
+                    <option value="Tarjeta de débito">Tarjeta de débito</option>
+                    <option value="Transferencia">Transferencia</option>
+                </select>
+
+                <span asp-validation-for="MetodoPago" class="text-danger"></span>
+            </div>
+
+            <div class="form-group form-check mb-3">
+                <input asp-for="Pagado" class="form-check-input" />
+                <label asp-for="Pagado" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar cambios
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Volver
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const selectorReserva = document.getElementById("ReservaId");
+        const campoMonto = document.getElementById("Monto");
+
+        const totalReserva = document.getElementById("totalReserva");
+        const totalPagado = document.getElementById("totalPagado");
+        const totalPendiente = document.getElementById("totalPendiente");
+        const saldoPendiente = document.getElementById("saldoPendiente");
+        const mensajeSaldo = document.getElementById("mensajeSaldo");
+        const mensajeMonto = document.getElementById("mensajeMonto");
+
+        const pagoId = @Model.Id;
+        const montoOriginal = @Model.Monto.ToString(
+            System.Globalization.CultureInfo.InvariantCulture
+        );
+        const pagoYaRealizado = @(Model.Pagado.ToString().ToLower());
+
+        const urlSaldo = '@Url.Action("ObtenerSaldoPendiente", "Pago")';
+
+        function formatoMoneda(valor) {
+            return Number(valor).toLocaleString("es-AR", {
+                style: "currency",
+                currency: "ARS"
+            });
+        }
+
+        function validarMonto() {
+            const monto = Number(campoMonto.value);
+            const minimo = Number(campoMonto.min);
+            const maximo = Number(campoMonto.max);
+
+            mensajeMonto.textContent = "";
+
+            if (!Number.isFinite(monto) || monto <= 0) {
+                mensajeMonto.textContent =
+                    "Ingresá un importe válido mayor que cero.";
+                return false;
+            }
+
+            if (monto < minimo) {
+                mensajeMonto.textContent =
+                    "No se puede reducir el importe de este pago.";
+                return false;
+            }
+
+            if (monto > maximo) {
+                mensajeMonto.textContent =
+                    "El importe supera el saldo disponible.";
+                return false;
+            }
+
+            return true;
+        }
+
+        async function consultarSaldo() {
+            const reservaId = selectorReserva.value;
+
+            if (!reservaId) {
+                mensajeSaldo.textContent =
+                    "No se pudo identificar la reserva asociada.";
+                return;
+            }
+
+            mensajeSaldo.textContent = "Consultando saldo...";
+            mensajeMonto.textContent = "";
+
+            try {
+                const respuesta = await fetch(
+                    `${urlSaldo}?reservaId=${reservaId}&pagoId=${pagoId}`
+                );
+
+                if (!respuesta.ok) {
+                    throw new Error("No se pudo consultar el saldo.");
+                }
+
+                const datos = await respuesta.json();
+
+                totalReserva.textContent =
+                    formatoMoneda(datos.totalReserva);
+
+                totalPagado.textContent =
+                    formatoMoneda(datos.totalPagado);
+
+                totalPendiente.textContent =
+                    formatoMoneda(datos.totalPendiente);
+
+                saldoPendiente.textContent =
+                    formatoMoneda(datos.saldoPendiente);
+
+                campoMonto.max = datos.saldoPendiente;
+
+                if (pagoYaRealizado) {
+                    campoMonto.min = montoOriginal;
+                }
+
+                if (datos.saldoPendiente <= 0) {
+                    mensajeSaldo.textContent =
+                        "No hay saldo disponible para aumentar este pago.";
+                    saldoPendiente.classList.remove("text-success");
+                    saldoPendiente.classList.add("text-danger");
+                }
+                else {
+                    mensajeSaldo.textContent =
+                        "El saldo se calcula excluyendo el pago que está editando.";
+                    saldoPendiente.classList.remove("text-danger");
+                    saldoPendiente.classList.add("text-success");
+                }
+
+                validarMonto();
+            }
+            catch (error) {
+                mensajeSaldo.textContent =
+                    "No se pudo consultar el saldo. Intente nuevamente.";
+            }
+        }
+
+        campoMonto.addEventListener("input", validarMonto);
+
+        document.querySelector("form").addEventListener("submit", function (event) {
+            if (!validarMonto()) {
+                event.preventDefault();
+            }
+        });
+
+        consultarSaldo();
+    </script>
+}

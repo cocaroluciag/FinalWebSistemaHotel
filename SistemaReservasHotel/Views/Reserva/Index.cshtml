@@ -1,0 +1,481 @@
+@model IEnumerable<SistemaReservasHotel.Models.Reserva>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Reservas";
+
+    var cultura = new CultureInfo("es-AR");
+
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int totalPaginas = ViewBag.TotalPaginas ?? 1;
+    string buscar = ViewBag.Buscar as string ?? "";
+
+    bool esAdministrador = User.IsInRole("Administrador");
+
+    var reservasConPagos =
+        ViewBag.ReservasConPagos as List<int> ?? new List<int>();
+
+    var reservasConServicios =
+        ViewBag.ReservasConServicios as List<int> ?? new List<int>();
+
+    var totalesServicios =
+        ViewBag.TotalesServicios as Dictionary<int, decimal>
+        ?? new Dictionary<int, decimal>();
+
+    var totalesPagados =
+        ViewBag.TotalesPagados as Dictionary<int, decimal>
+        ?? new Dictionary<int, decimal>();
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Reservas</h2>
+            <p class="text-muted mb-0">
+                Administración y consulta de reservas del hotel.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Nueva reserva
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                <div class="col-md-8">
+                    <input type="text"
+                           name="buscar"
+                           value="@buscar"
+                           class="form-control"
+                           placeholder="Buscar por habitación, estado o correo del cliente..." />
+                </div>
+
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>
+                        Buscar
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>N.º</th>
+
+                            @if (esAdministrador)
+                            {
+                                <th>Cliente</th>
+                            }
+
+                            <th>Ingreso</th>
+                            <th>Salida</th>
+                            <th>Habitación</th>
+                            <th>Tipo</th>
+                            <th>Huéspedes</th>
+                            <th>Estado</th>
+                            <th>Observaciones</th>
+                            <th>Total reserva</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                decimal totalServicios = 0m;
+                                decimal totalPagado = 0m;
+
+                                if (totalesServicios.ContainsKey(item.Id))
+                                {
+                                    totalServicios = totalesServicios[item.Id];
+                                }
+
+                                if (totalesPagados.ContainsKey(item.Id))
+                                {
+                                    totalPagado = totalesPagados[item.Id];
+                                }
+
+                                decimal totalGeneral =
+                                    item.PrecioTotal + totalServicios;
+
+                                decimal saldoPendiente = Math.Max(
+                                    0m,
+                                    totalGeneral - totalPagado);
+
+                                bool tienePagos =
+                                    reservasConPagos.Contains(item.Id);
+
+                                bool tieneServicios =
+                                    reservasConServicios.Contains(item.Id);
+
+                                bool estadoModificable =
+                                    item.EstadoReservaId == 1 ||
+                                    item.EstadoReservaId == 2;
+
+                                bool esFutura =
+                                    item.FechaIngreso.Date > DateTime.Today;
+
+                                bool puedeModificar =
+                                    esAdministrador &&
+                                    estadoModificable &&
+                                    esFutura &&
+                                    !tienePagos &&
+                                    !tieneServicios;
+
+                                bool puedeCancelar =
+                                    estadoModificable &&
+                                    esFutura;
+
+                                bool puedeEliminar =
+                                    esAdministrador &&
+                                    item.EstadoReservaId != 4 &&
+                                    !tienePagos &&
+                                    !tieneServicios;
+
+                                <tr>
+                                    <td>
+                                        <strong>#@item.Id</strong>
+                                    </td>
+
+                                    @if (esAdministrador)
+                                    {
+                                        <td>
+                                            <div class="fw-semibold">
+                                                @(item.Usuario?.Nombre ?? "Sin nombre")
+                                            </div>
+                                            <small class="text-muted">
+                                                @(item.Usuario?.Email ?? "Sin correo")
+                                            </small>
+                                        </td>
+                                    }
+
+                                    <td>
+                                        @item.FechaIngreso.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @item.FechaSalida.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(item.Habitacion?.Numero ?? "—")
+                                    </td>
+
+                                    <td>
+                                        @(item.Habitacion?.TipoHabitacion?.Nombre ?? "—")
+                                    </td>
+
+                                    <td>
+                                        @item.CantidadHuespedes
+                                    </td>
+
+                                    <td>
+                                        @if (item.EstadoReserva != null)
+                                        {
+                                            string claseEstado = item.EstadoReservaId switch
+                                            {
+                                                1 => "bg-warning text-dark",
+                                                2 => "bg-success",
+                                                3 => "bg-danger",
+                                                4 => "bg-secondary",
+                                                _ => "bg-light text-dark"
+                                            };
+
+                                            <span class="badge @claseEstado">
+                                                @item.EstadoReserva.Nombre
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Sin estado
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.Observaciones))
+                                        {
+                                            <span title="@item.Observaciones">
+                                                @(item.Observaciones.Length > 30
+                                                    ? item.Observaciones.Substring(0, 30) + "..."
+                                                    : item.Observaciones)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Sin observaciones</span>
+                                        }
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        @totalGeneral.ToString("C", cultura)
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex justify-content-center align-items-center flex-wrap gap-2">
+
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Detalles
+                                            </a>
+
+                                            @if (puedeModificar)
+                                            {
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-pencil me-1"></i>
+                                                    Editar
+                                                </a>
+                                            }
+
+                                            @if (puedeCancelar)
+                                            {
+                                                <form asp-action="Cancelar"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="formulario-cancelar"
+                                                      data-total="@totalGeneral.ToString(CultureInfo.InvariantCulture)"
+                                                      data-abonado="@totalPagado.ToString(CultureInfo.InvariantCulture)"
+                                                      data-saldo="@saldoPendiente.ToString(CultureInfo.InvariantCulture)"
+                                                      data-tiene-pagos="@tienePagos.ToString().ToLowerInvariant()">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-warning">
+                                                        <i class="bi bi-x-circle me-1"></i>
+                                                        Cancelar
+                                                    </button>
+                                                </form>
+                                            }
+
+                                            @if (puedeEliminar)
+                                            {
+                                                <form asp-action="Delete"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="formulario-eliminar">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-trash me-1"></i>
+                                                        Eliminar
+                                                    </button>
+                                                </form>
+                                            }
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="@(esAdministrador ? 11 : 10)"
+                                    class="text-center py-4 text-muted">
+                                    No se encontraron reservas.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (totalPaginas > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+
+                    <span class="text-muted">
+                        Página @paginaActual de @totalPaginas
+                    </span>
+
+                    <nav aria-label="Paginación de reservas">
+                        <ul class="pagination mb-0">
+
+                            <li class="page-item @(paginaActual <= 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-buscar="@buscar"
+                                   asp-route-pagina="@(paginaActual - 1)">
+                                    Anterior
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= totalPaginas; i++)
+                            {
+                                <li class="page-item @(i == paginaActual ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-buscar="@buscar"
+                                       asp-route-pagina="@i">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(paginaActual >= totalPaginas ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-buscar="@buscar"
+                                   asp-route-pagina="@(paginaActual + 1)">
+                                    Siguiente
+                                </a>
+                            </li>
+
+                        </ul>
+                    </nav>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Confirmación de cancelación.
+        document.querySelectorAll(".formulario-cancelar").forEach(formulario => {
+
+            formulario.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const total = Number(formulario.dataset.total);
+                const abonado = Number(formulario.dataset.abonado);
+                const saldo = Number(formulario.dataset.saldo);
+                const tienePagos = formulario.dataset.tienePagos === "true";
+
+                const formatoMoneda = importe =>
+                    importe.toLocaleString("es-AR", {
+                        style: "currency",
+                        currency: "ARS"
+                    });
+
+                let mensaje = "";
+
+                if (tienePagos && abonado > 0 && saldo > 0) {
+                    mensaje = `
+                        <p>Esta reserva tiene pagos registrados.</p>
+                        <hr>
+                        <p><strong>Total de la reserva:</strong> ${formatoMoneda(total)}</p>
+                        <p><strong>Total abonado:</strong> ${formatoMoneda(abonado)}</p>
+                        <p><strong>Saldo pendiente:</strong> ${formatoMoneda(saldo)}</p>
+                        <hr>
+                        <p class="text-danger">
+                            Los pagos registrados se conservarán.
+                            La cancelación no genera un reintegro automático.
+                        </p>
+                        <p>¿Deseás continuar?</p>
+                    `;
+                }
+                else if (tienePagos && abonado > 0 && saldo <= 0) {
+                    mensaje = `
+                        <p>Esta reserva ya está completamente pagada.</p>
+                        <hr>
+                        <p><strong>Total de la reserva:</strong> ${formatoMoneda(total)}</p>
+                        <p><strong>Total abonado:</strong> ${formatoMoneda(abonado)}</p>
+                        <p><strong>Saldo pendiente:</strong> ${formatoMoneda(saldo)}</p>
+                        <hr>
+                        <p class="text-danger">
+                            Los pagos registrados se conservarán.
+                            La cancelación no genera un reintegro automático.
+                        </p>
+                        <p>¿Deseás continuar?</p>
+                    `;
+                }
+                else if (tienePagos) {
+                    mensaje = `
+                        <p>La reserva tiene registros de pagos.</p>
+                        <p>Los registros se conservarán y no se realizará ningún reintegro automático.</p>
+                        <p>¿Deseás continuar?</p>
+                    `;
+                }
+                else {
+                    mensaje = `
+                        <p>La reserva cambiará al estado <strong>Cancelada</strong>.</p>
+                        <p>¿Estás seguro de que deseás continuar?</p>
+                    `;
+                }
+
+                Swal.fire({
+                    title: "¿Cancelar reserva?",
+                    html: mensaje,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d96312",
+                    cancelButtonColor: "#6c757d",
+                    confirmButtonText: "Sí, cancelar",
+                    cancelButtonText: "Volver"
+                }).then((resultado) => {
+                    if (resultado.isConfirmed) {
+                        formulario.submit();
+                    }
+                });
+            });
+        });
+
+        // Confirmación de eliminación.
+        document.querySelectorAll(".formulario-eliminar").forEach(formulario => {
+
+            formulario.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: "¿Eliminar reserva?",
+                    text: "Esta acción no se puede deshacer.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#dc3545",
+                    cancelButtonColor: "#6c757d",
+                    confirmButtonText: "Sí, eliminar",
+                    cancelButtonText: "Cancelar"
+                }).then((resultado) => {
+                    if (resultado.isConfirmed) {
+                        formulario.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

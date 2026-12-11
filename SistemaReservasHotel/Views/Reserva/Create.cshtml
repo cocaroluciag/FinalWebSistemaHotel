@@ -1,0 +1,278 @@
+@model SistemaReservasHotel.ViewModels.ReservaCreateViewModel
+
+@{
+    ViewData["Title"] = "Nueva reserva";
+}
+
+<h1>Nueva reserva</h1>
+
+<p>Completá los datos para realizar una reserva.</p>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-7">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            @if (User.IsInRole("Administrador"))
+            {
+                <div class="mb-3">
+                    <label asp-for="UsuarioId" class="form-label"></label>
+
+                    <select asp-for="UsuarioId"
+                            asp-items="Model.Clientes"
+                            class="form-select">
+                        <option value="">Seleccione un cliente</option>
+                    </select>
+
+                    <span asp-validation-for="UsuarioId" class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        Seleccioná el cliente al que se le asignará la reserva.
+                    </small>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="FechaIngreso" class="form-label"></label>
+                <input asp-for="FechaIngreso"
+                       type="date"
+                       class="form-control"
+                       id="FechaIngreso" />
+                <span asp-validation-for="FechaIngreso" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FechaSalida" class="form-label"></label>
+                <input asp-for="FechaSalida"
+                       type="date"
+                       class="form-control"
+                       id="FechaSalida" />
+                <span asp-validation-for="FechaSalida" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CantidadHuespedes" class="form-label"></label>
+                <input asp-for="CantidadHuespedes"
+                       type="number"
+                       min="1"
+                       max="20"
+                       class="form-control" />
+                <span asp-validation-for="CantidadHuespedes" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TipoHabitacionId" class="form-label"></label>
+
+                <select asp-for="TipoHabitacionId"
+                        asp-items="Model.TiposHabitacion"
+                        class="form-select"
+                        id="TipoHabitacionId">
+                    <option value="">Seleccione un tipo</option>
+                </select>
+
+                <span asp-validation-for="TipoHabitacionId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HabitacionId" class="form-label"></label>
+
+                <select asp-for="HabitacionId"
+                        asp-items="Model.Habitaciones"
+                        class="form-select"
+                        id="HabitacionId">
+                    <option value="">Seleccione una habitación</option>
+                </select>
+
+                <span asp-validation-for="HabitacionId" class="text-danger"></span>
+            </div>
+
+            <div class="card mb-3 border-warning">
+                <div class="card-header bg-warning-subtle">
+                    <strong>Estimación del precio de la estadía</strong>
+                </div>
+
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Precio por noche:</span>
+                        <strong id="PrecioPorNoche">$ 0,00</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Cantidad de noches:</span>
+                        <strong id="CantidadNoches">0</strong>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">Total estimado:</span>
+                        <strong class="fs-5 text-success" id="TotalEstimado">
+                            $ 0,00
+                        </strong>
+                    </div>
+
+                    <small class="text-muted d-block mt-2">
+                        El importe se calcula según la habitación y las fechas seleccionadas.
+                        El precio definitivo será validado al guardar la reserva.
+                    </small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observaciones" class="form-label"></label>
+                <textarea asp-for="Observaciones"
+                          class="form-control"
+                          rows="3"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar reserva
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Volver
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const tipoSelect = document.getElementById("TipoHabitacionId");
+        const habitacionSelect = document.getElementById("HabitacionId");
+        const fechaIngreso = document.getElementById("FechaIngreso");
+        const fechaSalida = document.getElementById("FechaSalida");
+
+        const precioPorNocheElemento = document.getElementById("PrecioPorNoche");
+        const cantidadNochesElemento = document.getElementById("CantidadNoches");
+        const totalEstimadoElemento = document.getElementById("TotalEstimado");
+
+        let preciosHabitaciones = {};
+
+        const formatoMoneda = new Intl.NumberFormat("es-AR", {
+            style: "currency",
+            currency: "ARS"
+        });
+
+        function actualizarPrecio() {
+            const habitacionId = habitacionSelect.value;
+            const precio = Number(preciosHabitaciones[habitacionId]) || 0;
+
+            const ingreso = fechaIngreso.value
+                ? new Date(fechaIngreso.value + "T00:00:00")
+                : null;
+
+            const salida = fechaSalida.value
+                ? new Date(fechaSalida.value + "T00:00:00")
+                : null;
+
+            let noches = 0;
+
+            if (ingreso && salida && salida > ingreso) {
+                noches = Math.round(
+                    (salida - ingreso) / (1000 * 60 * 60 * 24)
+                );
+            }
+
+            precioPorNocheElemento.textContent =
+                formatoMoneda.format(precio);
+
+            cantidadNochesElemento.textContent = noches;
+
+            totalEstimadoElemento.textContent =
+                formatoMoneda.format(precio * noches);
+        }
+
+        tipoSelect.addEventListener("change", function () {
+            const tipoId = this.value;
+
+            habitacionSelect.innerHTML =
+                '<option value="">Seleccione una habitación</option>';
+
+            preciosHabitaciones = {};
+            actualizarPrecio();
+
+            if (tipoId === "") {
+                return;
+            }
+
+            fetch('@Url.Action("ObtenerHabitaciones", "Reserva")?tipoHabitacionId=' + encodeURIComponent(tipoId))
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("No se pudieron cargar las habitaciones.");
+                    }
+
+                    return response.json();
+                })
+                .then(data => {
+                    data.forEach(habitacion => {
+                        const option = document.createElement("option");
+
+                        option.value = habitacion.id;
+                        option.textContent =
+                            habitacion.numero + " - " +
+                            formatoMoneda.format(habitacion.precioPorNoche) +
+                            " por noche";
+
+                        preciosHabitaciones[habitacion.id] =
+                            habitacion.precioPorNoche;
+
+                        habitacionSelect.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                });
+        });
+
+        habitacionSelect.addEventListener("change", actualizarPrecio);
+        fechaIngreso.addEventListener("change", actualizarPrecio);
+        fechaSalida.addEventListener("change", actualizarPrecio);
+
+        // Recuperar el precio si la vista se vuelve a cargar
+        // luego de un error de validación.
+        document.addEventListener("DOMContentLoaded", function () {
+            const tipoId = tipoSelect.value;
+            const habitacionSeleccionada = habitacionSelect.value;
+
+            if (tipoId !== "") {
+                fetch('@Url.Action("ObtenerHabitaciones", "Reserva")?tipoHabitacionId=' + encodeURIComponent(tipoId))
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(habitacion => {
+                            preciosHabitaciones[habitacion.id] =
+                                habitacion.precioPorNoche;
+
+                            const opcionExistente = Array.from(
+                                habitacionSelect.options
+                            ).find(option =>
+                                option.value == habitacion.id
+                            );
+
+                            if (opcionExistente) {
+                                opcionExistente.textContent =
+                                    habitacion.numero + " - " +
+                                    formatoMoneda.format(habitacion.precioPorNoche) +
+                                    " por noche";
+                            }
+                        });
+
+                        if (habitacionSeleccionada) {
+                            actualizarPrecio();
+                        }
+                    })
+                    .catch(error => console.error("Error:", error));
+            }
+        });
+    </script>
+}

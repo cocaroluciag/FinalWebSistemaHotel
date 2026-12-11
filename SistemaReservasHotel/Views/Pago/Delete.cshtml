@@ -1,0 +1,76 @@
+@model SistemaReservasHotel.Models.Pago
+
+@{
+    ViewData["Title"] = "Eliminar pago";
+    var cultura = new System.Globalization.CultureInfo("es-AR");
+}
+
+<h1>Eliminar pago</h1>
+
+<div class="alert alert-warning">
+    <strong>Atención:</strong> ¿Estás seguro de que querés eliminar este pago?
+    Esta acción no se puede deshacer.
+</div>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <div class="card">
+            <div class="card-header">
+                <strong>Información del pago</strong>
+            </div>
+
+            <div class="card-body">
+                <dl class="row">
+
+                    <dt class="col-sm-4">Número de pago</dt>
+                    <dd class="col-sm-8">#@Model.Id</dd>
+
+                    <dt class="col-sm-4">Reserva</dt>
+                    <dd class="col-sm-8">#@Model.ReservaId</dd>
+
+                    <dt class="col-sm-4">Monto</dt>
+                    <dd class="col-sm-8">
+                        <strong>@Model.Monto.ToString("C", cultura)</strong>
+                    </dd>
+
+                    <dt class="col-sm-4">Fecha de pago</dt>
+                    <dd class="col-sm-8">
+                        @Model.FechaPago.ToString("dd/MM/yyyy")
+                    </dd>
+
+                    <dt class="col-sm-4">Método de pago</dt>
+                    <dd class="col-sm-8">@Model.MetodoPago</dd>
+
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Pagado)
+                        {
+                            <span class="badge bg-success">Pagado</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                        }
+                    </dd>
+
+                </dl>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="mt-3">
+            <input type="hidden" asp-for="Id" />
+
+            <button type="submit" class="btn btn-danger">
+                Confirmar eliminación
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </form>
+
+    </div>
+</div>

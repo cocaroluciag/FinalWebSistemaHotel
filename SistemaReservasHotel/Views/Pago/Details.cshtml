@@ -1,0 +1,85 @@
+@model SistemaReservasHotel.Models.Pago
+
+@{
+    ViewData["Title"] = "Detalles del pago";
+    var cultura = new System.Globalization.CultureInfo("es-AR");
+}
+
+<h1>Detalles del pago</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <div class="card">
+            <div class="card-header">
+                <strong>Información del pago #@Model.Id</strong>
+            </div>
+
+            <div class="card-body">
+
+                @if (Model.Pagado)
+                {
+                    <div class="alert alert-success">
+                        Este pago se encuentra registrado como <strong>Pagado</strong>.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        Este pago todavía se encuentra <strong>Pendiente</strong>.
+                    </div>
+                }
+
+                <dl class="row">
+
+                    <dt class="col-sm-4">Número de pago</dt>
+                    <dd class="col-sm-8">#@Model.Id</dd>
+
+                    <dt class="col-sm-4">Reserva</dt>
+                    <dd class="col-sm-8">#@Model.ReservaId</dd>
+
+                    <dt class="col-sm-4">Monto</dt>
+                    <dd class="col-sm-8">
+                        <strong>@Model.Monto.ToString("C", cultura)</strong>
+                    </dd>
+
+                    <dt class="col-sm-4">Fecha de pago</dt>
+                    <dd class="col-sm-8">
+                        @Model.FechaPago.ToString("dd/MM/yyyy")
+                    </dd>
+
+                    <dt class="col-sm-4">Método de pago</dt>
+                    <dd class="col-sm-8">@Model.MetodoPago</dd>
+
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Pagado)
+                        {
+                            <span class="badge bg-success">Pagado</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                        }
+                    </dd>
+
+                </dl>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-warning">
+                Editar
+            </a>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Volver
+            </a>
+        </div>
+
+    </div>
+</div>

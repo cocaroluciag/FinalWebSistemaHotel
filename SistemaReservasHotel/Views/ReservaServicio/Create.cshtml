@@ -1,0 +1,157 @@
+@model SistemaReservasHotel.Models.ReservaServicio
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Agregar servicio a reserva";
+
+    var preciosServicios = JsonSerializer.Serialize(
+        ViewBag.PreciosServicios
+    );
+
+    bool esAdministrador = User.IsInRole("Administrador");
+}
+
+<h1>Agregar servicio a una reserva</h1>
+
+@if (!esAdministrador)
+{
+    <p class="text-muted">
+        Seleccioná una de tus reservas y el servicio disponible que quieras contratar.
+    </p>
+}
+
+<h4>Datos del servicio</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ReservaId" class="control-label"></label>
+
+                <select asp-for="ReservaId"
+                        class="form-control"
+                        asp-items="ViewBag.ReservaId">
+                    <option value="">Seleccione una reserva</option>
+                </select>
+
+                <span asp-validation-for="ReservaId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ServicioId" class="control-label"></label>
+
+                <select asp-for="ServicioId"
+                        class="form-control"
+                        asp-items="ViewBag.ServicioId"
+                        id="ServicioId">
+                    <option value="">Seleccione un servicio</option>
+                </select>
+
+                <span asp-validation-for="ServicioId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Cantidad" class="control-label"></label>
+
+                <input asp-for="Cantidad"
+                       type="number"
+                       class="form-control"
+                       id="Cantidad"
+                       min="1"
+                       max="100"
+                       step="1" />
+
+                <span asp-validation-for="Cantidad"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Precio unitario</label>
+
+                <input type="text"
+                       id="PrecioUnitario"
+                       class="form-control"
+                       value="$ 0,00"
+                       readonly />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Total del servicio</label>
+
+                <input type="text"
+                       id="TotalServicio"
+                       class="form-control fw-bold"
+                       value="$ 0,00"
+                       readonly />
+            </div>
+
+            <div class="form-group mt-3">
+                <button type="submit" class="btn btn-primary">
+                    Confirmar contratación
+                </button>
+
+                @if (esAdministrador)
+                {
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Volver
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Reserva"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Volver a mis reservas
+                    </a>
+                }
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const preciosServicios = @Html.Raw(preciosServicios);
+
+        const servicioSelect = document.getElementById("ServicioId");
+        const cantidadInput = document.getElementById("Cantidad");
+        const precioInput = document.getElementById("PrecioUnitario");
+        const totalInput = document.getElementById("TotalServicio");
+
+        const formatoMoneda = new Intl.NumberFormat("es-AR", {
+            style: "currency",
+            currency: "ARS"
+        });
+
+        function calcularTotal() {
+            const servicioId = servicioSelect.value;
+            const cantidad = Number(cantidadInput.value) || 0;
+            const precio = Number(preciosServicios[servicioId]) || 0;
+
+            precioInput.value = formatoMoneda.format(precio);
+
+            if (cantidad >= 1 && cantidad <= 100) {
+                totalInput.value = formatoMoneda.format(precio * cantidad);
+            } else {
+                totalInput.value = formatoMoneda.format(0);
+            }
+        }
+
+        servicioSelect.addEventListener("change", calcularTotal);
+        cantidadInput.addEventListener("input", calcularTotal);
+
+        calcularTotal();
+    </script>
+}

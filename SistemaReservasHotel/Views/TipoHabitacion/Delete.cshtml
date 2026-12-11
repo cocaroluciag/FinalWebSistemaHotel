@@ -1,0 +1,53 @@
+@model SistemaReservasHotel.Models.TipoHabitacion
+
+@{
+    ViewData["Title"] = "Eliminar tipo de habitación";
+}
+
+<h1>Eliminar tipo de habitación</h1>
+
+<h4>¿Estás segura de que querés eliminar este registro?</h4>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Nombre)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.Nombre)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Descripcion)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.Descripcion)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Capacidad)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.Capacidad)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.PrecioPorNoche)
+    </dt>
+    <dd class="col-sm-9">
+        @Model.PrecioPorNoche.ToString("C")
+    </dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Confirmar eliminación
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>

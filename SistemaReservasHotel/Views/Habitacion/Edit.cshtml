@@ -1,0 +1,61 @@
+@model SistemaReservasHotel.Models.Habitacion
+
+@{
+    ViewData["Title"] = "Editar habitación";
+}
+
+<h1>Editar habitación</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Numero" class="control-label"></label>
+                <input asp-for="Numero" class="form-control" />
+                <span asp-validation-for="Numero" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="TipoHabitacionId" class="control-label"></label>
+                <select asp-for="TipoHabitacionId"
+                        asp-items="ViewBag.TipoHabitacionId"
+                        class="form-select">
+                    <option value="">Seleccione un tipo de habitación</option>
+                </select>
+                <span asp-validation-for="TipoHabitacionId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Disponible" class="control-label"></label>
+                <input asp-for="Disponible" class="form-check-input" />
+                <span asp-validation-for="Disponible" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <textarea asp-for="Observaciones" class="form-control"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+
+            <a asp-action="Index" class="btn btn-secondary">Volver</a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

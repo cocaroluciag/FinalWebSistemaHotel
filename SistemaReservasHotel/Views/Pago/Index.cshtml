@@ -1,0 +1,136 @@
+@model IEnumerable<SistemaReservasHotel.Models.Pago>
+
+@{
+    ViewData["Title"] = "Pagos";
+    var pagos = Model.ToList();
+}
+
+<h1>Pagos del hotel</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nuevo pago
+    </a>
+</p>
+
+@if (pagos.Any())
+{
+    <div class="table-responsive">
+        <table id="tablaPagos" class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>N.º Pago</th>
+                    <th>Reserva</th>
+                    <th>Monto</th>
+                    <th>Fecha de pago</th>
+                    <th>Método de pago</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in pagos)
+                {
+                    <tr>
+                        <td>#@item.Id</td>
+
+                        <td>#@item.ReservaId</td>
+
+                        <td>
+                            @item.Monto.ToString(
+                                "C",
+                                new System.Globalization.CultureInfo("es-AR")
+                            )
+                        </td>
+
+                        <td>
+                            @item.FechaPago.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>@item.MetodoPago</td>
+
+                        <td>
+                            @if (item.Pagado)
+                            {
+                                <span class="badge bg-success">Pagado</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Pendiente</span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Edit"
+                               asp-route-id="@item.Id"
+                               class="btn btn-warning btn-sm">
+                                Editar
+                            </a>
+
+                            <a asp-action="Details"
+                               asp-route-id="@item.Id"
+                               class="btn btn-info btn-sm">
+                                Detalles
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@item.Id"
+                                  method="post"
+                                  class="d-inline formulario-eliminar">
+
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Todavía no hay pagos registrados.
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tablaPagos').DataTable({
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                order: [[3, 'desc']],
+                columnDefs: [
+                    { orderable: false, targets: 6 }
+                ]
+            });
+        });
+
+        $(document).on('submit', '.formulario-eliminar', function (e) {
+            e.preventDefault();
+
+            const formulario = this;
+
+            Swal.fire({
+                title: '¿Eliminar pago?',
+                text: 'Esta acción no se puede deshacer.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((resultado) => {
+                if (resultado.isConfirmed) {
+                    formulario.submit();
+                }
+            });
+        });
+    </script>
+}

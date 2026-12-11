@@ -1,0 +1,92 @@
+@model IEnumerable<SistemaReservasHotel.Models.EstadoReserva>
+
+@{
+    ViewData["Title"] = "Estados de reserva";
+}
+
+<h1>Estados de reserva</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Nuevo estado
+    </a>
+</p>
+
+<div class="table-responsive">
+    <table id="tablaEstadosReserva" class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Nombre</td>
+                    <td>@item.Descripcion</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@item.Id"
+                           class="btn btn-warning btn-sm">Editar</a>
+
+                        <a asp-action="Details"
+                           asp-route-id="@item.Id"
+                           class="btn btn-info btn-sm">Detalles</a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@item.Id"
+                              method="post"
+                              class="d-inline formulario-eliminar">
+
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tablaEstadosReserva').DataTable({
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                order: [[0, 'asc']],
+                columnDefs: [
+                    { orderable: false, targets: 2 }
+                ]
+            });
+        });
+
+        $(document).on('submit', '.formulario-eliminar', function (e) {
+            e.preventDefault();
+
+            const formulario = this;
+
+            Swal.fire({
+                title: '¿Eliminar estado de reserva?',
+                text: 'Esta acción no se puede deshacer. Si existen reservas asociadas, el sistema puede impedir su eliminación.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((resultado) => {
+                if (resultado.isConfirmed) {
+                    formulario.submit();
+                }
+            });
+        });
+    </script>
+}

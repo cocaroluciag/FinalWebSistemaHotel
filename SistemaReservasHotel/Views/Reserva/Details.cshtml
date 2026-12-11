@@ -1,0 +1,228 @@
+@model SistemaReservasHotel.Models.Reserva
+
+@{
+    ViewData["Title"] = "Detalles de reserva";
+
+    var servicios = ViewBag.Servicios as IEnumerable<SistemaReservasHotel.Models.ReservaServicio>;
+    var pagos = ViewBag.Pagos as IEnumerable<SistemaReservasHotel.Models.Pago>;
+
+    decimal totalServicios = ViewBag.TotalServicios ?? 0m;
+    decimal totalGeneral = ViewBag.TotalGeneral ?? Model.PrecioTotal;
+    decimal totalPagado = ViewBag.TotalPagado ?? 0m;
+    decimal saldoPendiente = ViewBag.SaldoPendiente ?? totalGeneral;
+    string estadoPago = ViewBag.EstadoPago ?? "Sin pagar";
+
+    bool puedeModificar = ViewBag.PuedeModificar == true;
+
+    var cultura = new System.Globalization.CultureInfo("es-AR");
+}
+
+<h1>Detalles de reserva</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+
+        <h4>Datos de la reserva</h4>
+
+        <dl class="row">
+            <dt class="col-sm-4">N.º de reserva</dt>
+            <dd class="col-sm-8">#@Model.Id</dd>
+
+            <dt class="col-sm-4">Fecha de ingreso</dt>
+            <dd class="col-sm-8">@Model.FechaIngreso.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Fecha de salida</dt>
+            <dd class="col-sm-8">@Model.FechaSalida.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Cantidad de huéspedes</dt>
+            <dd class="col-sm-8">@Model.CantidadHuespedes</dd>
+
+            <dt class="col-sm-4">Habitación</dt>
+            <dd class="col-sm-8">@Model.Habitacion?.Numero</dd>
+
+            <dt class="col-sm-4">Tipo de habitación</dt>
+            <dd class="col-sm-8">@Model.Habitacion?.TipoHabitacion?.Nombre</dd>
+
+            <dt class="col-sm-4">Estado de la reserva</dt>
+            <dd class="col-sm-8">@Model.EstadoReserva?.Nombre</dd>
+
+            <dt class="col-sm-4">Usuario</dt>
+            <dd class="col-sm-8">@Model.Usuario?.UserName</dd>
+
+            <dt class="col-sm-4">Observaciones</dt>
+            <dd class="col-sm-8">
+                @(string.IsNullOrWhiteSpace(Model.Observaciones)
+                    ? "Sin observaciones"
+                    : Model.Observaciones)
+            </dd>
+        </dl>
+
+        <hr />
+
+        <h4>Detalle de importes</h4>
+
+        <dl class="row">
+            <dt class="col-sm-6">Precio del alojamiento</dt>
+            <dd class="col-sm-6">
+                @Model.PrecioTotal.ToString("C", cultura)
+            </dd>
+        </dl>
+
+        <h5>Servicios contratados</h5>
+
+        @if (servicios != null && servicios.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Cantidad</th>
+                            <th>Precio aplicado</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in servicios)
+                        {
+                            <tr>
+                                <td>@item.Servicio?.Nombre</td>
+                                <td>@item.Cantidad</td>
+                                <td>
+                                    @item.PrecioAplicado.ToString("C", cultura)
+                                </td>
+                                <td>
+                                    @((item.PrecioAplicado * item.Cantidad).ToString("C", cultura))
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                Esta reserva todavía no tiene servicios contratados.
+            </p>
+        }
+
+        <dl class="row">
+            <dt class="col-sm-6">Total de servicios</dt>
+            <dd class="col-sm-6">
+                @totalServicios.ToString("C", cultura)
+            </dd>
+        </dl>
+
+        <hr />
+
+        <div class="d-flex justify-content-between align-items-center">
+            <h4>Total general de la reserva</h4>
+
+            <h4 class="text-success">
+                @totalGeneral.ToString("C", cultura)
+            </h4>
+        </div>
+
+        <hr />
+
+        <h4>Estado de los pagos</h4>
+
+        <dl class="row">
+            <dt class="col-sm-6">Total de la reserva</dt>
+            <dd class="col-sm-6">
+                @totalGeneral.ToString("C", cultura)
+            </dd>
+
+            <dt class="col-sm-6">Total pagado</dt>
+            <dd class="col-sm-6 text-success">
+                @totalPagado.ToString("C", cultura)
+            </dd>
+
+            <dt class="col-sm-6">Saldo pendiente</dt>
+            <dd class="col-sm-6 text-danger">
+                @saldoPendiente.ToString("C", cultura)
+            </dd>
+
+            <dt class="col-sm-6">Estado del pago</dt>
+            <dd class="col-sm-6">
+                @if (estadoPago == "Pagada")
+                {
+                    <span class="badge bg-success">Pagada</span>
+                }
+                else if (estadoPago == "Parcialmente pagada")
+                {
+                    <span class="badge bg-warning text-dark">Parcialmente pagada</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Sin pagar</span>
+                }
+            </dd>
+        </dl>
+
+        <hr />
+
+        <h5>Historial de pagos</h5>
+
+        @if (pagos != null && pagos.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Importe</th>
+                            <th>Método de pago</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pago in pagos)
+                        {
+                            <tr>
+                                <td>@pago.FechaPago.ToString("dd/MM/yyyy")</td>
+                                <td>@pago.Monto.ToString("C", cultura)</td>
+                                <td>@pago.MetodoPago</td>
+                                <td>
+                                    @if (pago.Pagado)
+                                    {
+                                        <span class="badge bg-success">Pagado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pendiente</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                Esta reserva todavía no tiene pagos registrados.
+            </p>
+        }
+
+        <hr />
+
+        @if (puedeModificar)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-warning">
+                Editar
+            </a>
+        }
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Volver
+        </a>
+
+    </div>
+</div>

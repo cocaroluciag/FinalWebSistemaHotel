@@ -1,0 +1,139 @@
+@model SistemaReservasHotel.Models.Reserva
+
+@{
+    ViewData["Title"] = "Editar reserva";
+    bool esAdministrador = User.IsInRole("Administrador");
+}
+
+<h1>Editar reserva</h1>
+
+<p class="text-muted">
+    Desde este formulario podés modificar los datos de la reserva.
+    Solo se permite editar reservas pendientes o confirmadas que todavía
+    no tengan pagos ni servicios asociados y cuya fecha de ingreso sea futura.
+</p>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-7">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="FechaIngreso" class="form-label"></label>
+                <input asp-for="FechaIngreso"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="FechaIngreso"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FechaSalida" class="form-label"></label>
+                <input asp-for="FechaSalida"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="FechaSalida"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CantidadHuespedes"
+                       class="form-label"></label>
+                <input asp-for="CantidadHuespedes"
+                       class="form-control"
+                       type="number"
+                       min="1"
+                       max="10"
+                       step="1" />
+                <span asp-validation-for="CantidadHuespedes"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HabitacionId"
+                       class="form-label"></label>
+
+                <select asp-for="HabitacionId"
+                        asp-items="ViewBag.HabitacionId"
+                        class="form-select">
+                    <option value="">Seleccione una habitación</option>
+                </select>
+
+                <span asp-validation-for="HabitacionId"
+                      class="text-danger"></span>
+            </div>
+
+            @if (esAdministrador)
+            {
+                <div class="mb-3">
+                    <label asp-for="EstadoReservaId"
+                           class="form-label"></label>
+
+                    <select asp-for="EstadoReservaId"
+                            asp-items="ViewBag.EstadoReservaId"
+                            class="form-select">
+                        <option value="">Seleccione un estado</option>
+                    </select>
+
+                    <span asp-validation-for="EstadoReservaId"
+                          class="text-danger"></span>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" asp-for="EstadoReservaId" />
+            }
+
+            <div class="mb-3">
+                <label asp-for="PrecioTotal"
+                       class="form-label"></label>
+
+                <input asp-for="PrecioTotal"
+                       class="form-control"
+                       readonly />
+
+                <small class="text-muted">
+                    El precio se calcula automáticamente según el tipo
+                    de habitación, la cantidad de noches y el precio
+                    vigente al momento de guardar los cambios.
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observaciones"
+                       class="form-label"></label>
+
+                <textarea asp-for="Observaciones"
+                          class="form-control"
+                          rows="3"></textarea>
+
+                <span asp-validation-for="Observaciones"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Guardar cambios
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

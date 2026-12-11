@@ -1,0 +1,35 @@
+@model SistemaReservasHotel.Models.ReservaServicio
+
+@{
+    ViewData["Title"] = "Eliminar servicio de reserva";
+}
+
+<h1>Eliminar servicio de reserva</h1>
+
+<h3>¿Estás segura de que querés eliminar este registro?</h3>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Reserva</dt>
+    <dd class="col-sm-9">@Model.ReservaId</dd>
+
+    <dt class="col-sm-3">Servicio</dt>
+    <dd class="col-sm-9">@Model.Servicio?.Nombre</dd>
+
+    <dt class="col-sm-3">Cantidad</dt>
+    <dd class="col-sm-9">@Model.Cantidad</dd>
+
+    <dt class="col-sm-3">Subtotal aplicado</dt>
+    <dd class="col-sm-9">@Model.PrecioAplicado.ToString("C")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <input type="submit"
+           value="Eliminar"
+           class="btn btn-danger" />
+
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

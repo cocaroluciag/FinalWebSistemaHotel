@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Sistema de Reservas</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- DataTables integrado con Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" />
+
+    <!-- Estilos del proyecto -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SistemaReservasHotel.styles.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --naranja: #f47b20;
+            --naranja-oscuro: #d96312;
+            --naranja-claro: #fff1e5;
+            --blanco: #ffffff;
+            --texto: #343434;
+        }
+
+        body {
+            background-color: #fffaf6;
+            color: var(--texto);
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background-color: var(--naranja) !important;
+            padding: 14px 0;
+        }
+
+        .navbar-brand {
+            color: var(--blanco) !important;
+            font-weight: bold;
+            font-size: 21px;
+        }
+
+        .navbar .nav-link {
+            color: var(--blanco) !important;
+            font-weight: 500;
+            margin-right: 10px;
+        }
+
+        .navbar .nav-link:hover {
+            color: #ffe0c2 !important;
+        }
+
+        .navbar-toggler {
+            border-color: var(--blanco);
+        }
+
+        main {
+            background-color: var(--blanco);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-top: 25px;
+            margin-bottom: 30px;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--naranja-oscuro);
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background-color: var(--naranja);
+            border-color: var(--naranja);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--naranja-oscuro);
+            border-color: var(--naranja-oscuro);
+        }
+
+        .btn-warning {
+            background-color: #ffb347;
+            border-color: #ffb347;
+            color: #343434;
+        }
+
+        .table thead {
+            background-color: var(--naranja-claro);
+        }
+
+        .table th {
+            color: var(--naranja-oscuro);
+        }
+
+        .form-control:focus {
+            border-color: var(--naranja);
+            box-shadow: 0 0 0 0.2rem rgba(244, 123, 32, 0.2);
+        }
+
+        footer {
+            background-color: var(--blanco);
+            padding: 18px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+            <div class="container-fluid">
+
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    Sistema de Reservas
+                </a>
+
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal"
+                        aria-expanded="false"
+                        aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+
+                    <ul class="navbar-nav me-auto">
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                Inicio
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Administrador"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="TipoHabitacion" asp-action="Index">
+                                    Tipos de habitación
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Habitacion" asp-action="Index">
+                                    Habitaciones
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EstadoReserva" asp-action="Index">
+                                    Estados
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Servicio" asp-action="Index">
+                                    Servicios
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Pago" asp-action="Index">
+                                    Pagos
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Reporte" asp-action="Reservas">
+                                    Reporte de reservas
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Reserva" asp-action="Index">
+                                    Reservas
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="ReservaServicio" asp-action="Index">
+                                    Servicios de reservas
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+
+                    <partial name="_LoginPartial" />
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top text-muted">
+        <div class="container">
+            &copy; 2026 - Sistema de Reservas Hotel
+        </div>
+    </footer>
+
+    <!-- jQuery -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Alertas globales -->
+    <script>
+        const mensaje = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Mensaje"]));
+        const error = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]));
+
+        if (mensaje) {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Operación exitosa!',
+                text: mensaje,
+                confirmButtonColor: '#f47b20'
+            });
+        }
+
+        if (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No se pudo completar la operación',
+                text: error,
+                confirmButtonColor: '#f47b20'
+            });
+        }
+    </script>
+
+    <!-- JavaScript del proyecto -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Scripts específicos de cada vista -->
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

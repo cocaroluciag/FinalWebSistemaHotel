@@ -1,0 +1,18 @@
+# Archivos generados por .NET
+**/bin/
+**/obj/
+
+# Configuración privada
+**/appsettings.json
+**/appsettings.Development.json
+
+# Archivos del editor
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+dotnet-install.sh

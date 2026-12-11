@@ -1,0 +1,132 @@
+@model IEnumerable<SistemaReservasHotel.Models.ReservaServicio>
+
+@{
+    ViewData["Title"] = "Servicios de reservas";
+
+    bool esAdministrador = User.IsInRole("Administrador");
+}
+
+<h1>Servicios asociados a reservas</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Agregar servicio a una reserva
+    </a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Todavía no hay servicios asociados a tus reservas.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table id="tablaServiciosReservas" class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Reserva</th>
+                    <th>Servicio</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+
+                    @if (esAdministrador)
+                    {
+                        <th>Acciones</th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>#@item.ReservaId</td>
+
+                        <td>@item.Servicio?.Nombre</td>
+
+                        <td>@item.Cantidad</td>
+
+                        <td>
+                            @((item.PrecioAplicado * item.Cantidad).ToString("C", new System.Globalization.CultureInfo("es-AR")))
+                        </td>
+
+                        @if (esAdministrador)
+                        {
+                            <td>
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-warning btn-sm">
+                                    Editar
+                                </a>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm">
+                                    Detalles
+                                </a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      class="d-inline formulario-eliminar">
+
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            const esAdministrador = @esAdministrador.ToString().ToLower();
+
+            const configuracion = {
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                order: [[0, 'desc']]
+            };
+
+            if (esAdministrador) {
+                configuracion.columnDefs = [
+                    { orderable: false, targets: 4 }
+                ];
+            }
+
+            $('#tablaServiciosReservas').DataTable(configuracion);
+        });
+
+        $(document).on('submit', '.formulario-eliminar', function (e) {
+            e.preventDefault();
+
+            const formulario = this;
+
+            Swal.fire({
+                title: '¿Eliminar servicio de la reserva?',
+                text: 'Se quitará esta asociación y se actualizará el total de la reserva.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((resultado) => {
+                if (resultado.isConfirmed) {
+                    formulario.submit();
+                }
+            });
+        });
+    </script>
+}

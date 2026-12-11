@@ -1,0 +1,48 @@
+@model SistemaReservasHotel.Models.Reserva
+
+@{
+    ViewData["Title"] = "Eliminar reserva";
+}
+
+<h1>Eliminar reserva</h1>
+
+<h4>¿Estás seguro de que querés eliminar esta reserva?</h4>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-7">
+
+        <dl class="row">
+
+            <dt class="col-sm-4">Fecha de ingreso</dt>
+            <dd class="col-sm-8">@Model.FechaIngreso.ToShortDateString()</dd>
+
+            <dt class="col-sm-4">Fecha de salida</dt>
+            <dd class="col-sm-8">@Model.FechaSalida.ToShortDateString()</dd>
+
+            <dt class="col-sm-4">Habitación</dt>
+            <dd class="col-sm-8">@Model.Habitacion?.Numero</dd>
+
+            <dt class="col-sm-4">Estado</dt>
+            <dd class="col-sm-8">@Model.EstadoReserva?.Nombre</dd>
+
+            <dt class="col-sm-4">Precio total</dt>
+            <dd class="col-sm-8">@Model.PrecioTotal.ToString("C")</dd>
+
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <button type="submit" class="btn btn-danger">
+                Confirmar eliminación
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </form>
+
+    </div>
+</div>

@@ -1,0 +1,57 @@
+@model SistemaReservasHotel.Models.ReservaServicio
+
+@{
+    ViewData["Title"] = "Detalles del servicio de reserva";
+
+    bool esAdministrador = User.IsInRole("Administrador");
+
+    decimal precioUnitario = Model.Cantidad > 0
+        ? Model.PrecioAplicado / Model.Cantidad
+        : Model.PrecioAplicado;
+}
+
+<h1>Detalles del servicio de reserva</h1>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Reserva</dt>
+    <dd class="col-sm-9">@Model.ReservaId</dd>
+
+    <dt class="col-sm-3">Servicio</dt>
+    <dd class="col-sm-9">@Model.Servicio?.Nombre</dd>
+
+    <dt class="col-sm-3">Cantidad</dt>
+    <dd class="col-sm-9">@Model.Cantidad</dd>
+
+    <dt class="col-sm-3">Precio unitario aplicado</dt>
+    <dd class="col-sm-9">@precioUnitario.ToString("C")</dd>
+
+    <dt class="col-sm-3">Subtotal</dt>
+    <dd class="col-sm-9">
+        <strong>@Model.PrecioAplicado.ToString("C")</strong>
+    </dd>
+</dl>
+
+<div>
+    @if (esAdministrador)
+    {
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+            Editar
+        </a>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Volver
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Reserva"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Volver a mis reservas
+        </a>
+    }
+</div>

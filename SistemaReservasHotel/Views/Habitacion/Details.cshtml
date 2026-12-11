@@ -1,0 +1,46 @@
+@model SistemaReservasHotel.Models.Habitacion
+
+@{
+    ViewData["Title"] = "Detalles de habitación";
+}
+
+<h1>Detalles de habitación</h1>
+
+<hr />
+
+<dl class="row">
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Numero)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.Numero)
+    </dd>
+
+    <dt class="col-sm-3">
+        Tipo de habitación
+    </dt>
+    <dd class="col-sm-9">
+        @Model.TipoHabitacion?.Nombre
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Disponible)
+    </dt>
+    <dd class="col-sm-9">
+        @(Model.Disponible ? "Sí" : "No")
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Observaciones)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.Observaciones)
+    </dd>
+
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id"
+   class="btn btn-warning">Editar</a>
+
+<a asp-action="Index" class="btn btn-secondary">Volver</a>
