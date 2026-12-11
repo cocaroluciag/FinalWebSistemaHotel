@@ -112,6 +112,7 @@ Los datos de conexión y las credenciales de correo electrónico deben manteners
 El sistema se encuentra publicado en MonsterASP.
 
 **Sitio web:** https://sistemareservashotel.runasp.net/
+VISTAS Y FUNCIONALIDADES: https://drive.google.com/drive/folders/1hAZ8aQV-M5riYMATpQQXyUWUYdRvTRZf?usp=sharing
 
 **Repositorio:** https://github.com/cocaroluciag/FinalWebSistemaHotel
 
