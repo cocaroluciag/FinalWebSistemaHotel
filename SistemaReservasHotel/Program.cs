@@ -28,6 +28,12 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<HotelDbContext>();
 
+// Configurar las rutas personalizadas de Identity
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Cuenta/Login";
+});
+
 // Configuración MVC
 builder.Services.AddControllersWithViews();
 
@@ -62,4 +68,3 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 app.Run();
-

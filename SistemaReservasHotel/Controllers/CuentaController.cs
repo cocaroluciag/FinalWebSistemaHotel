@@ -218,7 +218,7 @@ namespace SistemaReservasHotel.Controllers
                 var tokenCodificado = WebEncoders.Base64UrlEncode(
                     Encoding.UTF8.GetBytes(token));
 
-                // Dirección pública de la aplicación en GitHub Codespaces.
+                // Generar el enlace utilizando el dominio actual.
                 var enlace = Url.Action(
                     nameof(RestablecerPassword),
                     "Cuenta",
@@ -227,8 +227,8 @@ namespace SistemaReservasHotel.Controllers
                         email = usuario.Email,
                         token = tokenCodificado
                     },
-                    protocol: "https",
-                    host: "probable-capybara-r44gqxrvrp62p776-5121.app.github.dev"
+                    protocol: Request.Scheme,
+                    host: Request.Host.Value
                 );
 
                 if (!string.IsNullOrEmpty(enlace))
